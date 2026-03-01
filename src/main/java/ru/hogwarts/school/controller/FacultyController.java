@@ -109,6 +109,16 @@ public class FacultyController {
         return ResponseEntity.ok(faculties);
     }
 
+    @GetMapping("/longest-name")
+    @Operation(
+            summary = "Получить самое длинное название факультета",
+            description = "Возращает название факультета с максимальной длиной"
+    )
+    public ResponseEntity<String> getLongestfacultyName() {
+        String longestName = facultyService.getLongestFacultyName();
+        return ResponseEntity.ok(longestName);
+    }
+
     @GetMapping("/color/{color}")
     @Operation(
             summary = "Фильтрация факультетов по цвету",
