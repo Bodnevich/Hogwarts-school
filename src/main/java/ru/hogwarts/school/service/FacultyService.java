@@ -88,6 +88,19 @@ public class FacultyService {
         return faculties;
     }
 
+    public String getLongestFacultyName() {
+        logger.info("Was invoked method for get longest faculty name");
+
+        String longestName = facultyRepository.findAll().stream()
+                .map(Faculty::getName)
+                .filter(Objects::nonNull)
+                .max(Comparator.comparingInt(String::length))
+                .orElse("No faculties found");
+
+        logger.debug("Longest faculty name: '{}' with length: {}", longestName, longestName.length());
+        return longestName;
+    }
+
     public List<Faculty> getFacultiesByColor(String color) {
         logger.info("Was invoked method for get faculties by color: '{}'", color);
         List<Faculty> faculties = facultyRepository.findByColor(color);

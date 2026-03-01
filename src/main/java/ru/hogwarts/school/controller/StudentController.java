@@ -140,6 +140,26 @@ public class StudentController {
         return ResponseEntity.ok(students);
     }
 
+    @GetMapping("/names-starting-with-a")
+    @Operation(
+            summary = "Получить имена студентов на букву А",
+            description = "Возращает отсортированный список имена студентов, начинающихся с буквы А, в верхнем регистре"
+    )
+    public ResponseEntity<List<String>> getStudentNamesStartingWithA() {
+        List<String> names = studentService.getStudentNamesStartingWithA();
+        return ResponseEntity.ok(names);
+    }
+
+    @GetMapping("/avarage-age-stream")
+    @Operation(
+            summary = "Получить средний возраст студентов",
+            description = "Возращает средний возраст, через стрим"
+    )
+    public ResponseEntity<Double> getAverageAgeStream() {
+        Double averageAge = studentService.getAverageAgeStream();
+        return ResponseEntity.ok(averageAge);
+    }
+
     @GetMapping("/age/{age}")
     @Operation(
             summary = "Фильтрация студентов по возрасту",

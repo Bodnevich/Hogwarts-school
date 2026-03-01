@@ -170,6 +170,32 @@ public class StudentService {
         return students;
     }
 
+    public List<String> getStudentNamesStartingWithA() {
+        logger.info("Was invoked method for student names starting with 'А'");
+
+        List<String> filteredNames = studentRepository.findAll().stream()
+                .map(Student::getName)
+                .filter(name -> name != null && name.toUpperCase().startsWith("А"))
+                .map(String::toUpperCase)
+                .sorted()
+                .collect(Collectors.toList());
+
+        logger.debug("Found {} students with names starting with 'А'", filteredNames.size());
+        return filteredNames;
+    }
+
+    public Double getAverageAgeStream() {
+        logger.info("Was invoked method for get average age of students using Stream");
+
+        Double averageAge = studentRepository.findAll().stream()
+                .mapToInt(Student::getAge)
+                .average()
+                .orElse(0.0);
+
+        logger.debug("Average age of student (stream): {}", averageAge);
+        return averageAge;
+    }
+
     public Student getStudentWithFaculty(Long id) {
         logger.info("Was invoked method for get student with faculty by id: {}", id);
         Student student = studentRepository.findById(id).orElse(null);
