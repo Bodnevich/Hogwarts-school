@@ -23,6 +23,37 @@ public class StudentController {
         this.studentService = studentService;
     }
 
+    @GetMapping("/count")
+    @Operation(
+            summary = "Получить общее количество студентов",
+            description = "Возвращает общее количество студентов в школе"
+    )
+    public ResponseEntity<Integer> getTotalStudentsCount() {
+        Integer count = studentService.getTotalStudentsCount();
+        return ResponseEntity.ok(count);
+    }
+
+    @GetMapping("/average-age")
+    @Operation(
+            summary = "Получить средний возраст студентов",
+            description = "Возвращает средний возраст всех студентов школы"
+    )
+    public ResponseEntity<Double> getAverageAge() {
+        Double averageAge = studentService.getAverageAgeOfStudents();
+        return ResponseEntity.ok(averageAge);
+    }
+
+    @GetMapping("/last/{count}")
+    @Operation(
+            summary = "Получить последних студентов",
+            description = "Возвращает указанное количество последних добавленных студентов (с наибольщими ID)"
+    )
+    public ResponseEntity<List<Student>> getLastStudents(
+            @Parameter(description = "Количество последних студентов") @PathVariable int count) {
+        List<Student> students = studentService.getLastStudents(count);
+        return ResponseEntity.ok(students);
+    }
+
     @GetMapping("/age/between")
     @Operation(
             summary = "Получить студентов по возрасту",
@@ -35,13 +66,7 @@ public class StudentController {
     }
 
     @GetMapping("/{id}/faculty")
-    @Operation(
-            summary = "Получить факультет студента",
-            description = "Возвращает факультет, к которому привязан студент")
-    @ApiResponse(responseCode = "200", description = "Факультет найден")
-    @ApiResponse(responseCode = "404", description = "Студент или факультет не найден")
-    public ResponseEntity<Faculty> getStudentFaculty(
-            @Parameter(description = "ID студента") @PathVariable Long id) {
+    public ResponseEntity<Faculty> getStudentFaculty(@Parameter(description = "ID студента") @PathVariable Long id) {
         Faculty faculty = studentService.getStudentFaculty(id);
         if (faculty == null) {
             return ResponseEntity.notFound().build();
@@ -115,6 +140,26 @@ public class StudentController {
         return ResponseEntity.ok(students);
     }
 
+    @GetMapping("/names-starting-with-a")
+    @Operation(
+            summary = "Получить имена студентов на букву А",
+            description = "Возращает отсортированный список имена студентов, начинающихся с буквы А, в верхнем регистре"
+    )
+    public ResponseEntity<List<String>> getStudentNamesStartingWithA() {
+        List<String> names = studentService.getStudentNamesStartingWithA();
+        return ResponseEntity.ok(names);
+    }
+
+    @GetMapping("/avarage-age-stream")
+    @Operation(
+            summary = "Получить средний возраст студентов",
+            description = "Возращает средний возраст, через стрим"
+    )
+    public ResponseEntity<Double> getAverageAgeStream() {
+        Double averageAge = studentService.getAverageAgeStream();
+        return ResponseEntity.ok(averageAge);
+    }
+
     @GetMapping("/age/{age}")
     @Operation(
             summary = "Фильтрация студентов по возрасту",
@@ -123,5 +168,25 @@ public class StudentController {
     public ResponseEntity<List<Student>> getStudentsByAge(@Parameter(description = "Возраст студентов") @PathVariable int age) {
         List<Student> students = studentService.getStudentsByAge(age);
         return ResponseEntity.ok(students);
+    }
+
+    @GetMapping("/print-parallel")
+    @Operation(
+            summary = "Вывести имена студентов в параллельном режиме",
+            description = "Выводит в консоль имена первых шести студентов в параллельном режиме"
+    )
+    public ResponseEntity<String> printStudentsParallel() {
+        studentService.printStudentsParallel();
+        return ResponseEntity.ok("Имена студентов выводятся в консоль в параллельном режиме");
+    }
+
+    @GetMapping("/print-synchronized")
+    @Operation(
+            summary = "Вывести имена студентов в синхронизированном режиме",
+            description = "Выводит имена первых шести студентов в консоль, в синхронизированном режиме"
+    )
+    public ResponseEntity<String> printStudentsSynchronized() {
+        studentService.printStudentsSynchronized();
+        return ResponseEntity.ok("Имена студентов выводятся в консоль в синхронизированном режиме");
     }
 }
