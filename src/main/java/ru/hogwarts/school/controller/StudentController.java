@@ -169,4 +169,24 @@ public class StudentController {
         List<Student> students = studentService.getStudentsByAge(age);
         return ResponseEntity.ok(students);
     }
+
+    @GetMapping("/print-parallel")
+    @Operation(
+            summary = "Вывести имена студентов в параллельном режиме",
+            description = "Выводит в консоль имена первых шести студентов в параллельном режиме"
+    )
+    public ResponseEntity<String> printStudentsParallel() {
+        studentService.printStudentsParallel();
+        return ResponseEntity.ok("Имена студентов выводятся в консоль в параллельном режиме");
+    }
+
+    @GetMapping("/print-synchronized")
+    @Operation(
+            summary = "Вывести имена студентов в синхронизированном режиме",
+            description = "Выводит имена первых шести студентов в консоль, в синхронизированном режиме"
+    )
+    public ResponseEntity<String> printStudentsSynchronized() {
+        studentService.printStudentsSynchronized();
+        return ResponseEntity.ok("Имена студентов выводятся в консоль в синхронизированном режиме");
+    }
 }

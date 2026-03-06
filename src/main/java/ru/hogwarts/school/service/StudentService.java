@@ -210,4 +210,87 @@ public class StudentService {
         logger.debug("Student found with faculty: {}", student.getFaculty().getName());
         return student;
     }
+
+    public void printStudentsParallel() {
+        logger.info("Was invoked method for printing students in parallel mode");
+
+        List<Student> students = studentRepository.findAll();
+        List<String> studentNames = students.stream()
+                .map(Student::getName)
+                .limit(6)
+                .collect(Collectors.toList());
+
+        if (studentNames.size() < 6) {
+            logger.warn("Not enough students to print 6 names. Available: {}", studentNames.size());
+            return;
+        }
+
+        System.out.println("Main thread - Student 1: " + studentNames.get(0));
+        System.out.println("Main thread - Student 2: " + studentNames.get(1));
+
+        Thread thread1 = new Thread(() -> {
+            System.out.println("Thread 1 - Student 3: " + studentNames.get(2));
+            System.out.println("Thread 1 - Student 4: " + studentNames.get(3));
+        });
+
+        Thread thread2 = new Thread(() -> {
+            System.out.println("Thread 2 - Student 5: " + studentNames.get(4));
+            System.out.println("Thread 2 - Student 6: " + studentNames.get(5));
+        });
+
+        thread1.start();
+        thread2.start();
+
+        try {
+            thread1.join();
+            thread2.join();
+        } catch (InterruptedException e) {
+            logger.error("Thread interrupted", e);
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    private synchronized void printStudentName(String threadName, String studentName)
+    {
+        System.out.println(threadName + " - " + studentName);
+    }
+
+    public void printStudentsSynchronized() {
+        logger.info("Was invoked method for printing students in synchronized mode");
+
+        List<Student> students = studentRepository.findAll();
+        List<String> studentNames = students.stream()
+                .map(Student::getName)
+                .limit(6)
+                .collect(Collectors.toList());
+
+        if (studentNames.size() < 6) {
+            logger.warn("Not enough students to print 6 names. Available: {}", studentNames.size());
+            return;
+        }
+
+        printStudentName("Main thread", studentNames.get(0));
+        printStudentName("Main thread", studentNames.get(1));
+
+        Thread thread1 = new Thread(() -> {
+            printStudentName("Thread 1", studentNames.get(2));
+            printStudentName("Thread 1", studentNames.get(3));
+        });
+
+        Thread thread2 = new Thread(() -> {
+            printStudentName("Thread 2", studentNames.get(4));
+            printStudentName("Thread 2", studentNames.get(5));
+        });
+
+        thread1.start();
+        thread2.start();
+
+        try {
+            thread1.join();
+            thread2.join();
+        } catch (InterruptedException e) {
+            logger.error("Thread interrupted", e);
+            Thread.currentThread().interrupt();
+        }
+    }
 }
